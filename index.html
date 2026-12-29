@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>GibbsLab</title>
+  <meta name="claude:search" content="GibbsLab: laboratorio en español sobre termodinámica química y energía libre de Gibbs, en nivel básico o universitario, con definiciones, deducciones, gráficos interactivos, calculadora, conversor y tablas de datos estándar.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+    /* ---------- Colores y temas ---------- */
+    :root {
+      --bg: #f6f9f8;
+      --card: #fff;
+      --ink: #132b33;
+      --line: #c5d6d4;
+      --ac: #0b6e75;
+      --on: #fff;
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme=light]) {
+        --bg: #10232a;
+        --card: #172f37;
+        --ink: #e4f0ee;
+        --line: #35535b;
+        --ac: #6fd0cf;
+        --on: #08252a;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme=dark] {
+      --bg: #10232a;
+      --card: #172f37;
+      --ink: #e4f0ee;
+      --line: #35535b;
+      --ac: #6fd0cf;
+      --on: #08252a;
+      color-scheme: dark;
+    }
+
+    /* ---------- Estructura general ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+    main { max-width: 780px; margin: auto; padding: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h1 { margin: 0; font: 700 2.2rem Georgia, serif; color: var(--ac); }
+    h2 { font-size: 1.2rem; }
+    footer {
+      margin-top: 32px;
+      padding: 12px 0 24px;
+      border-top: 1px solid var(--line);
+      text-align: right;
+      font-size: .8rem;
+      opacity: .7;
+    }
+
+    /* ---------- Controles ---------- */
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 12px;
+      max-width: 100%;
+    }
+    button { cursor: pointer; }
+    button[aria-selected=true], button[aria-pressed=true] { background: var(--ac); color: var(--on); }
+    label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    input[type=number] { width: 8em; }
+    #boton-configuracion { font-size: 1.6rem; line-height: 1; padding: 8px 12px; }
+    #panel-configuracion {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 12px;
+      margin: 8px 0;
+    }
+    #panel-configuracion[hidden] { display: none; }
+    .opciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+
+    /* ---------- Pestañas y contenido ---------- */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 2px solid var(--ac);
+      padding-bottom: 6px;
+      margin: 12px 0;
+    }
+    section { display: none; }
+    section.activa { display: block; }
+    details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 8px 0;
+    }
+    summary { font-weight: 700; cursor: pointer; }
+    .sub { margin-left: 18px; }
+
+    /* ---------- Gráficas, fórmulas y tablas ---------- */
+    svg.grafica { width: 100%; background: var(--card); border: 1px solid var(--line); }
+    svg.grafica text { fill: currentColor; font-size: 15px; }
+    mjx-container {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .desplazable { overflow-x: auto; }
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  </style>
+  <script>window.MathJax = { svg: { fontCache: 'global' } };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+  <!-- ========== Encabezado y configuración ========== -->
+  <header>
+    <h1>GibbsLab</h1>
+    <button id="boton-configuracion" aria-label="Configuración" aria-expanded="false">⚙</button>
+  </header>
+  <div id="panel-configuracion" hidden>
+    <div class="opciones">
+      <b>Nivel:</b>
+      <button data-nivel="b">Básico</button>
+      <button data-nivel="u">Universitario</button>
+    </div>
+    <div class="opciones">
+      <b>Tema:</b>
+      <button data-tema="auto">Automático</button>
+      <button data-tema="light">Claro</button>
+      <button data-tema="dark">Oscuro</button>
+    </div>
+  </div>
+  <p id="nivel-actual"></p>
+  <nav id="pestanas"></nav>
+
+  <!-- ========== Definiciones ========== -->
+  <section data-titulo="Definiciones">
+    <details>
+      <summary>1. Conceptos Fundamentales y Entalpía (\(H\))</summary>
+      <p>• Proceso espontáneo: Es aquel que ocurre de forma natural en un sentido determinado, bajo ciertas condiciones, sin necesidad de un aporte continuo de energía ni de intervención externa, evolucionando hacia un estado termodinámicamente más favorable (más estable).</p>
+      <p>• Segunda Ley de la Termodinámica: La entropía de un sistema aislado nunca disminuye: aumenta en procesos espontáneos (\(\Delta S_{\text{univ}} &gt; 0\)) y se mantiene constante en procesos reversibles o en equilibrio (\(\Delta S_{\text{univ}} = 0\)).</p>
+      <p>• Entalpía (\(H\)): Es la energía total que un sistema lleva consigo en un entorno bajo presión; combina la energía interna almacenada dentro de la propia materia más la energía mecánica necesaria para ocupar su volumen en ese medio:</p>
+      <p>\(H=U+PV\)</p>
+    </details>
+    <details>
+      <summary>2. Entropía (\(S\)) y Cálculo de \(\Delta S\)</summary>
+      <p>La entropía (\(S\)) es una función de estado extensiva (medida en \(\text{J/K}\)) que cuantifica la dispersión de la energía y la multiplicidad de configuraciones microscópicas accesibles para un sistema.</p>
+    </details>
+    <details>
+      <summary>3. Por qué \(\Delta H\) y \(\Delta S\) no sirven por separado</summary>
+      <p>Por sí solas, ni \(\Delta H_{\text{sist}}\) ni \(\Delta S_{\text{sist}}\) constituyen criterios generales de espontaneidad, ya que existen procesos reales espontáneos con signos opuestos en ambas magnitudes.</p>
+    </details>
+    <details>
+      <summary>4. Energía Libre de Gibbs (\(G\))</summary>
+      <p>La Energía Libre de Gibbs (\(G\)) es una función de estado extensiva que unifica el balance entálpico y entrópico en una propiedad exclusiva del sistema, evaluada a presión y temperatura constantes.</p>
+    </details>
+    <details>
+      <summary>5. Significado de los Signos de \(\Delta G\) y Equilibrio</summary>
+      <p>A \(P\) y \(T\) constantes, el signo de \(\Delta G\) indica la dirección natural del cambio y la capacidad máxima de realizar trabajo útil no expansivo (\(W_{\text{útil}}\), como trabajo eléctrico, mecánico de eje u osmótico).</p>
+    </details>
+    <details>
+      <summary>6. El Estado Estándar (\(\Delta X^\circ\)) y Condiciones Reales</summary>
+      <p>El estado estándar (\({}^{\circ }\)) es una referencia universal que mide el cambio de una función de estado cuando reactivos puros en condiciones estándar pasan a productos puros en condiciones estándar a una temperatura dada (habitualmente \(298{,}15\text{ K}\)).</p>
+    </details>
+    <details>
+      <summary>7. Equilibrio Dinámico y Dependencia con la Temperatura</summary>
+      <p>Las reacciones reversibles no alcanzan el \(100\%\) de conversión debido a la contribución entrópica de mezcla entre reactivos y productos, y su posición de equilibrio se desplaza al variar la temperatura según el signo de \(\Delta H^\circ\).</p>
+    </details>
+  </section>
+
+  <!-- ========== Deducciones y gráficas ========== -->
+  <section data-titulo="Deducciones y gráficas">
+    <div class="nivel-basico">
+      <details>
+        <summary>1. Conceptos Fundamentales y Entalpía (\(H\))</summary>
+        <p>En este nivel tomamos por definición \(H = U + PV\), por lo que la variación de entalpía es \(\Delta H = \Delta U + \Delta(PV)\). Demostramos que, cuando la presión externa es constante y solo hay trabajo de expansión-compresión, el calor intercambiado coincide con la variación de entalpía (\(\Delta H = Q_P\)):</p>
+        <p>1. Si la presión es constante (\(P_1 = P_2 = P_{\text{ext}} = P\)), la variación del producto \(PV\) se simplifica:</p>
+        <p>\(\Delta (PV)=P_{2}V_{2}-P_{1}V_{1}=P(V_{2}-V_{1})=P\Delta V\)</p>
+        <p>2. Aplicando el Primer Principio de la Termodinámica (convención IUPAC, \(\Delta U = Q + W\)) con trabajo exclusivamente de expansión-compresión (\(W = -P_{\text{ext}}\Delta V = -P\Delta V\)):</p>
+        <p>\(\Delta U=Q_{P}-P\Delta V\)</p>
+        <p>3. Sustituyendo \(\Delta U\) y \(\Delta(PV)\) en la expresión de \(\Delta H\):</p>
+        <p>\(\Delta H=(Q_{P}-P\Delta V)+P\Delta V\implies \Delta H=Q_{P}\)</p>
+      </details>
+      <details>
+        <summary>2. Entropía (\(S\)) y Cálculo de \(\Delta S\)</summary>
+        <p>Se parte de la definición macroscópica \(\Delta S = \frac{Q_{\text{rev}}}{T}\), utilizando álgebra elemental y las leyes de los gases:</p>
+        <p>1. Cambio de fase en equilibrio (\(T\) y \(P\) constantes): El calor reversible es el calor latente (\(Q_{\text{rev}} = m \cdot L = \Delta H_{\text{fase}}\)):</p>
+        <p>\(\Delta S=\frac{\Delta H_{\text{fase}}}{T_{\text{fase}}}=\frac{m\cdot L}{T_{\text{fase}}}\)</p>
+        <p>2. Calentamiento o enfriamiento sin cambio de fase (\(C\) constante): Al variar \(T\) desde \(T_{1}\) hasta \(T_{2}\), la suma de los aportes de calor divididos por cada temperatura intermedia se resuelve mediante logaritmo natural:</p>
+        <p>\(\Delta S=C\ln \left(\frac{T_{2}}{T_{1}}\right)=m\cdot c_{e}\ln \left(\frac{T_{2}}{T_{1}}\right)\)</p>
+        <p>(Se emplea \(C_{p}\) a presión constante y \(C_{V}\) a volumen constante).</p>
+        <p>3. Expansión o compresión isotérmica de un gas ideal: Como \(\Delta T = 0\), la energía interna no varía (\(\Delta U = 0\)). Por la Primera Ley (\(\Delta U = Q + W\)), \(Q_{\text{rev}} = -W_{\text{rev}} = nRT\ln\left(\frac{V_2}{V_1}\right)\). Dividiendo por \(T\) y aplicando la Ley de Boyle (\(P_1 V_1 = P_2 V_2\)):</p>
+        <p>\(\Delta S=nR\ln \left(\frac{V_{2}}{V_{1}}\right)=nR\ln \left(\frac{P_{1}}{P_{2}}\right)\)</p>
+        <p>4. Cambio general de estado de un gas ideal (\(T_1, V_1 \rightarrow T_2, V_2\)): Por ser función de estado, sumamos una etapa isocórica más una isotérmica:</p>
+        <p>\(\Delta S=nC_{V,m}\ln \left(\frac{T_{2}}{T_{1}}\right)+nR\ln \left(\frac{V_{2}}{V_{1}}\right)\)</p>
+      </details>
+      <details>
+        <summary>3. Por qué \(\Delta H\) y \(\Delta S\) no sirven por separado</summary>
+        <p>• Insuficiencia de \(\Delta H\):</p>
+        <p class="sub">– Espontáneo exotérmico (\(\Delta H &lt; 0\)): Combustión del gas en una hornalla (libera calor).</p>
+        <p class="sub">– Espontáneo endotérmico (\(\Delta H &gt; 0\)): Fusión de un cubo de hielo sobre una mesa a \(25\,^\circ\text{C}\) (absorbe calor).</p>
+        <p>• Insuficiencia de \(\Delta S_{\text{sist}}\):</p>
+        <p class="sub">– Espontáneo con aumento de desorden (\(\Delta S &gt; 0\)): Evaporación de alcohol o difusión de perfume en una habitación.</p>
+        <p class="sub">– Espontáneo con disminución de desorden (\(\Delta S &lt; 0\)): Congelamiento del agua líquida dentro de un freezer a \(- 10\,^\circ\text{C}\).</p>
+        <p>Observamos que para sistemas espontáneos el signo de la variación de entalpía y/o la variación de entropía (del sistema) no es suficiente</p>
+      </details>
+      <details>
+        <summary>4. Energía Libre de Gibbs (\(G\))</summary>
+        <p>1. Condiciones: El proceso ocurre abierto a la atmósfera (\(P_{\text{sist}} = P_{\text{ent}} = P\)) y en equilibrio térmico con el ambiente (\(T_{\text{sist}} = T_{\text{ent}} = T\)). El entorno actúa como un reservorio térmico infinito donde toda transferencia de calor es reversible (\(\Delta S_{\text{ent}} = \frac{Q_{\text{ent}}}{T}\)).</p>
+        <p>2. Segunda Ley: \(\Delta S_{\text{univ}} = \Delta S_{\text{sist}} + \Delta S_{\text{ent}} \ge 0\).</p>
+        <p>3. Vínculo con el sistema: Por conservación de la energía, \(Q_{\text{ent}} = - Q_{\text{sist}}\). A presión constante (y solo trabajo \(PV\)), \(Q_{\text{sist}, P} = \Delta H_{\text{sist}}\), por lo que:</p>
+        <p>\(\Delta S_{\text{ent}}=-\frac{\Delta H_{\text{sist}}}{T}\)</p>
+        <p>4. Sustitución y despeje:</p>
+        <p>\(\Delta S_{\text{sist}}-\frac{\Delta H_{\text{sist}}}{T}\ge 0\xrightarrow{\times T}T\Delta S_{\text{sist}}-\Delta H_{\text{sist}}\ge 0\xrightarrow{\times (- 1)}\Delta H_{\text{sist}}-T\Delta S_{\text{sist}}\le 0\)</p>
+        <p>5. Definición de Gibbs: Llamando \(G_{\text{sist}} = H_{\text{sist}} - T_{\text{sist}}S_{\text{sist}}\), a \(T\) y \(P\) constantes resulta:</p>
+        <p>\(\Delta G_{\text{sist}}=\Delta H_{\text{sist}}-T\Delta S_{\text{sist}}\le 0\)</p>
+      </details>
+      <details>
+        <summary>5. Significado de los Signos de \(\Delta G\) y Equilibrio</summary>
+        <p>• \(\Delta G &lt; 0\) (espontáneo): La reacción avanza naturalmente hacia productos liberando energía libre capaz de producir trabajo útil.</p>
+        <p>• \(\Delta G &gt; 0\) (no espontáneo): La reacción no avanza por sí sola hacia productos (el proceso inverso es el espontáneo). Para forzarla, es necesario suministrar energía externa continuamente (como en la electrólisis).</p>
+        <p>• \(\Delta G = 0\) (Equilibrio dinámico): El sistema alcanzó su mínimo energético ("fondo del valle"). No hay cambios macroscópicos porque las velocidades de reacción directa e inversa se igualan.</p>
+      </details>
+      <details>
+        <summary>6. El Estado Estándar (\(\Delta X^\circ\)) y Condiciones Reales</summary>
+        <p>• Condiciones: Gases a \(1\text{ bar}\) (\(\approx 1\text{ atm}\)), soluciones a \(1\text{ M}\), sólidos y líquidos puros en su forma más estable a \(1\text{ bar}\).</p>
+        <p>• Cálculo en tablas:</p>
+        <p class="sub">– \(\Delta H^\circ_{\text{reacc}} = \sum n_p \Delta H^\circ_{f,\text{prod}} - \sum n_r \Delta H^\circ_{f,\text{react}}\) (con \(\Delta H^\circ_f = 0\) para elementos puros).</p>
+        <p class="sub">– \(\Delta S^\circ_{\text{reacc}} = \sum n_p S^\circ_{\text{prod}} - \sum n_r S^\circ_{\text{react}}\) (se usan entropías molares absolutas; los elementos no valen cero a \(298\text{ K}\) porque \(S = 0\) solo a \(0\text{ K}\)).</p>
+        <p class="sub">– \(\Delta G^\circ_{\text{reacc}} = \sum n_p \Delta G^\circ_{f,\text{prod}} - \sum n_r \Delta G^\circ_{f,\text{react}} = \Delta H^\circ - T\Delta S^\circ\).</p>
+        <p>• Ajuste a condiciones reales: \(\Delta G = \Delta G^\circ + RT\ln Q\). En el equilibrio (\(\Delta G = 0\) y \(Q = K_{\text{eq}}\)), resulta \(\Delta G^\circ = - RT\ln K_{\text{eq}}\).</p>
+      </details>
+      <details>
+        <summary>7. Equilibrio Dinámico y Dependencia con la Temperatura</summary>
+        <p>• Significado de \(K_{\text{eq}}\):</p>
+        <p class="sub">– Si \(\Delta G^\circ &lt; 0 \implies K_{\text{eq}} &gt; 1\): En el equilibrio predominan los productos.</p>
+        <p class="sub">– Si \(\Delta G^\circ &gt; 0 \implies K_{\text{eq}} &lt; 1\): En el equilibrio predominan los reactivos.</p>
+        <p>• Efecto de la temperatura (Le Chatelier):</p>
+        <p class="sub">– Reacción endotérmica (\(\Delta H^\circ &gt; 0\)): Al aumentar \(T\), el sistema absorbe calor desplazándose hacia productos (\(K_{\text{eq}}\) aumenta).</p>
+        <p class="sub">– Reacción exotérmica (\(\Delta H^\circ &lt; 0\)): Al aumentar \(T\), el equilibrio retrocede hacia reactivos (\(K_{\text{eq}}\) disminuye).</p>
+      </details>
+    </div>
+    <div class="nivel-universitario">
+      <details>
+        <summary>1. Conceptos Fundamentales y Entalpía (\(H\))</summary>
+        <p>Partimos de un sistema cerrado sometido a una presión externa fija (\(P_{\text{ext}} = \text{cte}\)) y exigimos equilibrio mecánico en los estados inicial y final (\(P_1 = P_2 = P_{\text{ext}} = P\)):</p>
+        <p>1. Primer Principio (criterio IUPAC):</p>
+        <p>\(\Delta U=Q+W\)</p>
+        <p>2. Desglose del trabajo: Asumimos ausencia de trabajo no expansivo (\(W_{\text{útil}} = 0\)), por lo que el trabajo total se reduce al trabajo mecánico de cambio de volumen:</p>
+        <p>\(W=-\int _{V_{1}}^{V_{2}}P_{\text{ext}}\,\mathrm{d}V\)</p>
+        <p>3. Condición de presión externa constante: Como \(P_{\text{ext}}\) no varía durante la transformación, sale fuera de la integral:</p>
+        <p>\(W=-P_{\text{ext}}\int _{V_{1}}^{V_{2}}\mathrm{d}V=-P_{\text{ext}}(V_{2}- V_{1})\)</p>
+        <p>4. Sustitución e igualdad de presiones en los extremos: Al abrir \(\Delta U = U_2 - U_1\), llamar \(Q_{P}\) al calor intercambiado a presión constante y reemplazar \(P_{\text{ext}} = P_1 = P_2 = P\):</p>
+        <p>\(U_{2}-U_{1}=Q_{P}-P(V_{2}-V_{1})\) \(Q_{P}=(U_{2}+P_{2}V_{2})-(U_{1}+P_{1}V_{1})\)</p>
+        <p>5. Construcción de la función de estado \(H\): Como el miembro derecho depende exclusivamente de variables de estado evaluadas en los extremos, definimos \(H \equiv U + PV\) (fijando la constante aditiva en cero). Así queda demostrado que bajo estas cuatro condiciones:</p>
+        <p>\(Q_{P}=H_{2}-H_{1}=\Delta H\)</p>
+      </details>
+      <details>
+        <summary>2. Entropía (\(S\)) y Cálculo de \(\Delta S\)</summary>
+        <p>Se define operacionalmente mediante \(\mathrm{d}S = \frac{\delta Q_{\text{rev}}}{T}\) y estadísticamente mediante la ecuación de Boltzmann \(S = k_B \ln \Omega\):</p>
+        <p>1. Cambio de fase en equilibrio: Integrando a \(T = T_{\text{fase}}\) y \(P = \text{cte}\):</p>
+        <p>\(\Delta S=\int _{i}^{f}\frac{\delta Q_{\text{rev}}}{T}=\frac{1}{T_{\text{fase}}}\int _{i}^{f}\delta Q_{\text{rev}}=\frac{\Delta H_{\text{fase}}}{T_{\text{fase}}}\)</p>
+        <p>2. Variación con la temperatura (sin cambio de fase): Aplicando la Primera Ley en convención IUPAC (\(\mathrm{d}U = \delta Q_{\text{rev}} + \delta W_{\text{rev}}\), con \(\delta W_{\text{rev}} = -P\,\mathrm{d}V\)):</p>
+        <p class="sub">a. A \(P = \text{cte}\): \(\delta Q_{P,\text{rev}} = \mathrm{d}H = C_p\,\mathrm{d}T \implies \Delta S = \int_{T_1}^{T_2}\frac{C_p\,\mathrm{d}T}{T} = C_p\ln\left(\frac{T_2}{T_1}\right)\)</p>
+        <p class="sub">b. A \(V = \text{cte}\): \(\delta Q_{V,\text{rev}} = \mathrm{d}U = C_V\,\mathrm{d}T \implies \Delta S = \int_{T_1}^{T_2}\frac{C_V\,\mathrm{d}T}{T} = C_V\ln\left(\frac{T_2}{T_1}\right)\)</p>
+        <p>3. Proceso isotérmico reversible en un gas ideal: Según la teoría cinética molecular, para un gas ideal la energía potencial intermolecular es nula (\(E_p = 0\)) y \(U = E_c = \frac{f}{2}nRT\) depende exclusivamente de \(T\). Al ser \(\mathrm{d}T = 0\), se cumple \(\mathrm{d}U = 0\). De \(\mathrm{d}U = \delta Q_{\text{rev}} + \delta W_{\text{rev}} = 0\) con \(\delta W_{\text{rev}} = - P\,\mathrm{d}V\), resulta \(\delta Q_{\text{rev}} = P\,\mathrm{d}V\):</p>
+        <p>\(\Delta S=\int _{V_{1}}^{V_{2}}\frac{P}{T}\,\mathrm{d}V=\int _{V_{1}}^{V_{2}}\frac{nR}{V}\,\mathrm{d}V=nR\ln \left(\frac{V_{2}}{V_{1}}\right)=nR\ln \left(\frac{P_{1}}{P_{2}}\right)\)</p>
+        <p>4. Cambio general de estado de un gas ideal:</p>
+        <p class="sub">a. Variables \((T, V)\): Combinando \(\mathrm{d}U = \delta Q_{\text{rev}} + \delta W_{\text{rev}} = T\,\mathrm{d}S - P\,\mathrm{d}V\) y despejando \(\mathrm{d}S\):</p>
+        <p>\(\mathrm{d}S=\frac{\mathrm{d}U}{T}+\frac{P}{T}\,\mathrm{d}V=nC_{V, m}\frac{\mathrm{d}T}{T}+nR\frac{\mathrm{d}V}{V}\implies \Delta S=nC_{V,m}\ln \left(\frac{T_{2}}{T_{1}}\right)+nR\ln \left(\frac{V_{2}}{V_{1}}\right)\)</p>
+        <p class="sub">b. Variables \((T, P)\): Partiendo de \(\mathrm{d}H = \mathrm{d}U + P\,\mathrm{d}V + V\,\mathrm{d}P = T\,\mathrm{d}S + V\,\mathrm{d}P\):</p>
+        <p>\(\mathrm{d}S=\frac{\mathrm{d}H}{T}- \frac{V}{T}\,\mathrm{d}P=nC_{P,m}\frac{\mathrm{d}T}{T}- nR\frac{\mathrm{d}P}{P}\implies \Delta S=nC_{P,m}\ln \left(\frac{T_{2}}{T_{1}}\right)-nR\ln \left(\frac{P_{2}}{P_{1}}\right)\)</p>
+      </details>
+      <details>
+        <summary>3. Por qué \(\Delta H\) y \(\Delta S\) no sirven por separado</summary>
+        <p>• Insuficiencia de \(\Delta H_{\text{sist}}\) (Refutación de Berthelot- Thomsen):</p>
+        <p class="sub">– Con \(\Delta H_{\text{sist}} &lt; 0\): \(\text{CH}_4(g) + 2\,\text{O}_2(g) \rightarrow \text{CO}_2(g) + 2\,\text{H}_2\text{O}(l)\) (\(\Delta H^\circ = - 890{,}4\text{ kJ/mol}\) a \(298\text{ K}\)).</p>
+        <p class="sub">– Con \(\Delta H_{\text{sist}} &gt; 0\): Fusión del hielo a \(T &gt; 273{,}15\text{ K}\) (\(\Delta H^\circ = +6{,}01\text{ kJ/mol}\)) o reacción entre \(\text{Ba(OH)}_2\cdot 8\text{H}_2\text{O}(s)\) y \(\text{NH}_4\text{SCN}(s)\) a \(298\text{ K}\).</p>
+        <p class="sub">– Explicación: La Primera Ley exige \(\Delta U_{\text{univ}} = 0\), pero permite evolución endotérmica si el aumento en la multiplicidad de microestados (\(\Omega \)) compensa la absorción térmica. \(\Delta H_{\text{sist}} &lt; 0\) no es condición necesaria ni suficiente.</p>
+        <p>• Insuficiencia de \(\Delta S_{\text{sist}}\):</p>
+        <p class="sub">– Con \(\Delta S_{\text{sist}} &gt; 0\): Sublimación del yodo sólido (\(\text{I}_2(s) \rightarrow \text{I}_2(g)\)) en recipiente abierto.</p>
+        <p class="sub">– Con \(\Delta S_{\text{sist}} &lt; 0\): Síntesis de amoníaco (\(\text{N}_2(g) + 3\,\text{H}_2(g) \rightarrow 2\,\text{NH}_3(g)\), \(\Delta S^\circ = -198{,}8\text{ J/(mol}\cdot\text{K)}\)) o solidificación de agua a \(T &lt; 273{,}15\text{ K}\).</p>
+        <p class="sub">– Explicación: El criterio \(\Delta S &gt; 0\) rige solo para sistemas aislados. En sistemas cerrados que intercambian calor, \(\Delta S_{\text{sist}}\) puede disminuir si \(\Delta S_{\text{ent}}\) aumenta en mayor magnitud.</p>
+      </details>
+      <details>
+        <summary>4. Energía Libre de Gibbs (\(G\))</summary>
+        <p>1. Criterio diferencial de la Segunda Ley: \(\mathrm{d}S_{\text{univ}} = \mathrm{d}S_{\text{sist}} + \mathrm{d}S_{\text{ent}} \ge 0\).</p>
+        <p>2. Entropía del entorno: Modelando el entorno como un reservorio internamente reversible a temperatura \(T\) y usando \(\delta Q_{\text{ent}} = - \delta Q_{\text{sist}}\):</p>
+        <p>\(\mathrm{d}S_{\text{ent}}=\frac{\delta Q_{\text{ent,\ rev}}}{T}=-\frac{\delta Q_{\text{sist}}}{T}\)</p>
+        <p>3. Condición isobárica (\(\mathrm{d}P = 0\)) y Primer Principio (IUPAC): Con \(\mathrm{d}U_{\text{sist}} = \delta Q_{\text{sist}} + \delta W_{\text{sist}}\) y \(\delta W_{\text{sist}} = -P\,\mathrm{d}V_{\text{sist}}\), resulta \(\delta Q_{\text{sist}, P} = \mathrm{d}U_{\text{sist}} + P\,\mathrm{d}V_{\text{sist}} = \mathrm{d}H_{\text{sist}}\). Sustituyendo en la Segunda Ley:</p>
+        <p>\(\mathrm{d}S_{\text{sist}}-\frac{\mathrm{d}H_{\text{sist}}}{T}\ge 0\implies \mathrm{d}H_{\text{sist}}-T\,\mathrm{d}S_{\text{sist}}\le 0\)</p>
+        <p>4. Transformada de Legendre: Definimos \(G_{\text{sist}} = H_{\text{sist}} - T_{\text{sist}}S_{\text{sist}}\). Diferenciando e imponiendo \(\mathrm{d}T_{\text{sist}} = 0\):</p>
+        <p>\(\mathrm{d}G_{\text{sist}}=\mathrm{d}H_{\text{sist}}- T_{\text{sist}}\,\mathrm{d}S_{\text{sist}}- S_{\text{sist}}\,\mathrm{d}T_{\text{sist}}\xrightarrow{\mathrm{d}T=0}\mathrm{d }G_{\text{sist},P,T}=\mathrm{d}H_{\text{sist}}-T\,\mathrm{d}S_{\text{sist}}\le 0\)</p>
+        <p>5. Integración entre estados de equilibrio (1 \(\rightarrow \) 2):</p>
+        <p>\(\int _{G_{1}}^{G_{2}}\mathrm{d}G_{\text{sist}}=\int _{H_{1}}^{H_{2}}\mathrm{d}H_{\text{sist}}-T\int _{S_{1}}^{S_{2}}\mathrm{d}S_{\text{sist}}\implies \Delta G_{\text{sist}}=\Delta H_{\text{sist}}-T\Delta S_{\text{sist}}\le 0\)</p>
+      </details>
+      <details>
+        <summary>5. Significado de los Signos de \(\Delta G\) y Equilibrio</summary>
+        <p>1. Criterios de signo y trabajo útil (convención IUPAC, \(\Delta U = Q + W\)):</p>
+        <p class="sub">a. \(\Delta G &lt; 0\): El potencial químico de reactivos supera al de productos (\(\sum \nu_r \mu_r &gt; \sum \nu_p \mu_p\)). El sistema entrega trabajo útil al entorno (\(W_{\text{útil}} &lt; 0\)) hasta un límite máximo dado por \(W_{\text{útil, máx}} = \Delta G\) (en módulo, \(\vert{}W_{\text{útil, máx}}\vert{} = -\Delta G\)).</p>
+        <p class="sub">b. \(\Delta G &gt; 0\): El potencial químico de productos supera al de reactivos (\(\sum \nu_p \mu_p &gt; \sum \nu_r \mu_r\)). Para forzar el proceso directo, el sistema debe recibir trabajo útil mínimo desde el entorno igual a \(W_{\text{útil, mín}} = \Delta G &gt; 0\).</p>
+        <p class="sub">c. \(\Delta G = 0\): Se igualan los potenciales químicos ponderados (\(\sum \nu_r \mu_r = \sum \nu_p \mu_p\), o \(\sum \nu_i \mu_i = 0\)), agotándose la capacidad de realizar trabajo útil (\(W_{\text{útil}} = 0\)).</p>
+        <p>2. Justificación matemática del equilibrio (\(\Delta_r G = 0\)):</p>
+        <p class="sub">a. Desde la Segunda Ley: Como \(\Delta G_{\text{sist}} = -T\Delta S_{\text{univ}}\) y \(T &gt; 0\text{ K}\), el máximo de entropía del universo (\(\Delta S_{\text{univ}} = 0\)) exige necesariamente \(\Delta G_{\text{sist}} = 0\).</p>
+        <p class="sub">b. Desde el Cálculo Diferencial: En el mínimo global de la curva \(G_{\text{sist}}(\xi)\) a \(T\) y \(P\) constantes, la recta tangente es horizontal y la derivada parcial respecto al grado de avance se anula:</p>
+        <p>\(\Delta _{r}G=\left(\frac{\partial G_{\text{sist}}}{\partial \xi }\right)_{T,P}=0\)</p>
+        <p>(Nota clave: No confundir \(\Delta G = 0\), que indica equilibrio real, con \(\Delta G^\circ = 0\), que solo significa que \(K_{\text{eq}} = 1\)).</p>
+        <div class="desplazable">
+          <table>
+            <tr>
+              <th>Condición</th><th>Tipo</th><th>Espontaneidad</th><th>Entropía del universo</th><th>Trabajo útil (IUPAC)</th>
+            </tr>
+            <tr>
+              <td>ΔG &lt; 0</td><td>Exergónico</td><td>Espontáneo (→)</td><td>ΔS univ &gt; 0</td><td>El sistema entrega: W máx = ΔG &lt; 0</td>
+            </tr>
+            <tr>
+              <td>ΔG = 0</td><td>Reversible</td><td>Equilibrio (⇌)</td><td>ΔS univ = 0</td><td>W útil = 0</td>
+            </tr>
+            <tr>
+              <td>ΔG &gt; 0</td><td>Endergónico</td><td>No espontáneo (←)</td><td>ΔS univ &lt; 0 (sentido directo)</td><td>El sistema recibe: W mín = ΔG &gt; 0</td>
+            </tr>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>6. El Estado Estándar (\(\Delta X^\circ\)) y Condiciones Reales</summary>
+        <p>• Definición formal: Estado hipotético de actividad unitaria (\(a_i = 1\)) a \(P^\circ = 1\text{ bar}\) y temperatura \(T\) (comportamiento ideal extrapolado).</p>
+        <p>• Potencial químico y Tercera Ley: \(\mu_i = \mu_i^\circ + RT\ln a_i\). Para la entropía estándar, la Tercera Ley (\(\lim_{T \to 0} S = 0\)) permite calcular valores absolutos integrando la capacidad calorífica:</p>
+        <p>\(S^{\circ }(T)=\int _{0}^{T}\frac{C_{p}^{\circ }(T)}{T}\,\mathrm{d}T+\sum \frac{\Delta _{\text{trans}}H^{\circ }}{T_{\text{trans}}}\)</p>
+        <p>• Deducción de la isoterma de van 't Hoff: Para \(0 = \sum_i \nu_i \text{A}_i\) a \(T, P\) constantes, \(\mathrm{d}G_{\text{sist}} = \sum_i \mu_i\,\mathrm{d}n_i\). Con \(\mathrm{d}n_i = \nu_i\,\mathrm{d}\xi\):</p>
+        <p>\(\Delta _{r}G=\left(\frac{\partial G_{\text{sist}}}{\partial \xi }\right)_{T,P}=\sum _{i}\nu _{i}\mu _{i}=\sum _{i}\nu _{i}\mu _{i}^{\circ }+RT\sum _{i}\nu _{i}\ln a_{i}=\Delta _{r}G^{\circ }+RT\ln Q\)</p>
+        <p>• Equilibrio termodinámico: Cuando \(\Delta_r G = 0\), \(Q = K_a\) (constante termodinámica adimensional de actividades), por lo que \(\Delta_r G^\circ = - RT\ln K_a\).</p>
+      </details>
+      <details>
+        <summary>7. Equilibrio Dinámico y Dependencia con la Temperatura</summary>
+        <p>1. Modelo ideal \(\text{A} \rightleftharpoons \text{B}\): Partiendo de \(1\text{ mol}\) de \(\text{A}\), en cualquier avance \(0 &lt; \xi &lt; 1\) se cumple \(x_A = 1 - \xi\) y \(x_B = \xi\):</p>
+        <p>\(G_{\text{sist}}(\xi )=\underbrace{\left[(1-\xi )\mu _{A}^{\circ }+\xi \mu _{B}^{\circ }\right]}_{\text{Contribución lineal sin mezclar}}+\underbrace{RT\left[(1-\xi )\ln (1-\xi )+\xi \ln \xi \right]}_{\Delta _{\text{mezcla}}G&lt;0\text{\ (curvatura\ convexa)}}\)</p>
+        <p>La pendiente \(\Delta_r G = \Delta_r G^\circ + RT\ln\left(\frac{\xi}{1-\xi}\right)\) tiende a \(-\infty \) cuando \(\xi \to 0\) y a \(+\infty \) cuando \(\xi \to 1\), garantizando un mínimo global intermedio (\(\Delta_r G = 0\)) gobernado por la entropía de mezcla.</p>
+        <p>2. Deducción de la Ecuación de van 't Hoff:</p>
+        <p class="sub">a. Partimos de \(\ln K_a = -\frac{\Delta_r G^\circ}{RT}\) y derivamos respecto a \(T\) a \(P^\circ = 1\text{ bar}\):</p>
+        <p>\(\frac{\mathrm{d}(\ln K_{a})}{\mathrm{d}T}=- \frac{1}{R}\left[\frac{T\left(\frac{\mathrm{d}\Delta _{r}G^{\circ }}{\mathrm{d}T}\right)_{P^{\circ }}-\Delta _{r}G^{\circ }}{T^{2}}\right]\)</p>
+        <p class="sub">b. Aplicando la relación de Gibbs-Helmholtz \(\left(\frac{\mathrm{d}\Delta_r G^\circ}{\mathrm{d}T}\right)_{P^\circ} = - \Delta_r S^\circ\) y sustituyendo \(\Delta_r G^\circ + T\Delta_r S^\circ = \Delta_r H^\circ\), obtenemos la forma diferencial:</p>
+        <p>\(\frac{\mathrm{d}(\ln K_{a})}{\mathrm{d}T}=\frac{\Delta _{r}H^{\circ }}{RT^{2}}\)</p>
+        <p class="sub">c. Integrando entre \((T_1, K_1)\) y \((T_2, K_2)\) asumiendo \(\Delta_r H^\circ \approx \text{cte}\):</p>
+        <p>\(\ln \left(\frac{K_{2}}{K_{1}}\right)=\frac{\Delta _{r}H^{\circ }}{R}\left[- \frac{1}{T}\right]_{T_{1}}^{T_{2}}=\frac{\Delta _{r}H^{\circ }}{R}\left(\frac{1}{T_{1}}-\frac{1}{T_{2}}\right)\)</p>
+        <p class="sub">d. Extrayendo factor común \((-1)\) para ordenar los subíndices, obtenemos la forma integrada estándar:</p>
+        <p>\(\ln \left(\frac{K_{2}}{K_{1}}\right)=-\frac{\Delta _{r}H^{\circ }}{R}\left(\frac{1}{T_{2}}-\frac{1}{T_{1}}\right)\)</p>
+        <p>(Si \(\Delta _{r}H^{\circ }\) varía con \(T\), se integra previamente mediante la ley de Kirchhoff: \(\Delta_r H^\circ(T) = \Delta_r H^\circ(T_1) + \int_{T_1}^T \Delta_r C_p^\circ\,\mathrm{d}T\)).</p>
+      </details>
+    </div>
+    <details>
+      <summary>8. Análisis Gráfico de Espontaneidad (\(\Delta G\) vs. \(T\))</summary>
+      <p>Demostración algebraica: De \(\Delta G\) a la ecuación de la recta Partimos de la ecuación fundamental de la variación de energía libre de Gibbs a presión constante:</p>
+      <p>\(\Delta G=\Delta H-T\Delta S\)</p>
+      <p>Asumiendo que, en el intervalo de temperatura estudiado, la variación de entalpía (\(\Delta H\)) y la variación de entropía (\(\Delta S\)) se mantienen prácticamente constantes (es decir, \(\Delta C_p \approx 0\)), reordenamos los términos aplicando la propiedad conmutativa para dejar la variable temperatura (\(T\)) en primer lugar:</p>
+      <p>\(\Delta G(T)=(-\Delta S)\cdot T+\Delta H\)</p>
+      <p>Al comparar término a término con la ecuación explícita de una función lineal (\(y = m\cdot x + b\)), obtenemos la equivalencia exacta:</p>
+      <p>• Variable dependiente (\(y\)) \(\longrightarrow \Delta G\): Energía libre de Gibbs (eje vertical).</p>
+      <p>• Variable independiente (\(x\)) \(\longrightarrow T\): Temperatura absoluta en Kelvin, con dominio físico estricto \(T &gt; 0\text{ K}\) (eje horizontal).</p>
+      <p>• Pendiente (\(m\)) \(\longrightarrow -\Delta S\): El signo opuesto de la variación de entropía dicta la inclinación de la recta.</p>
+      <p>• Ordenada al origen (\(b\)) \(\longrightarrow \Delta H\): Es el valor hipotético de \(\Delta G\) extrapolado cuando \(T \to 0\text{ K}\).</p>
+      <p>(Bajo la aproximación de que \(\Delta H\) y \(\Delta S\) son constantes en un intervalo térmico (\(\Delta C_p \approx 0\)), la ecuación \(\Delta G(T) = (-\Delta S)T + \Delta H\) representa una recta de la forma \(y = mx + b\), donde la pendiente es \(- \Delta S\), la ordenada al origen es \(\Delta H\) y la raíz (\(\Delta G = 0\)) define la temperatura de inversión \(T_{\text{eq}} = \frac{\Delta H}{\Delta S}\) (físicamente válida solo si \(T_{\text{eq}} &gt; 0\text{ K}\))).</p>
+    </details>
+    <div class="desplazable">
+      <table>
+        <tr>
+          <th>Caso</th><th>ΔH</th><th>Pendiente −ΔS</th><th>Recta ΔG(T)</th><th>Espontáneo (ΔG &lt; 0)</th>
+        </tr>
+        <tr>
+          <td>1</td><td>&lt; 0</td><td>&lt; 0 (ΔS &gt; 0)</td><td>Nace negativa y baja</td><td>A toda T &gt; 0 K</td>
+        </tr>
+        <tr>
+          <td>2</td><td>&gt; 0</td><td>&lt; 0 (ΔS &gt; 0)</td><td>Nace positiva y cruza el eje</td><td>T alta: T &gt; ΔH/ΔS</td>
+        </tr>
+        <tr>
+          <td>3</td><td>&lt; 0</td><td>&gt; 0 (ΔS &lt; 0)</td><td>Nace negativa, sube y cruza</td><td>T baja: T &lt; ΔH/ΔS</td>
+        </tr>
+        <tr>
+          <td>4</td><td>&gt; 0</td><td>&gt; 0 (ΔS &lt; 0)</td><td>Nace positiva y sube</td><td>A ninguna T</td>
+        </tr>
+      </table>
+    </div>
+    <h2>Gráfica ΔG contra T</h2>
+    <label>Ejemplo <select id="selector-ejemplo"></select></label>
+    <label>ΔH (kJ/mol) <input type="range" id="control-entalpia" min="-200" max="200" step="0.1" value="50"><b></b></label>
+    <label>ΔS (J/(mol·K)) <input type="range" id="control-entropia" min="-400" max="400" step="0.1" value="120"><b></b></label>
+    <label>T (K) <input type="range" id="control-temperatura" min="1" max="1500" value="298"><b></b></label>
+    <svg class="grafica" id="grafica-gibbs" viewBox="0 0 600 340" role="img" aria-label="ΔG en función de T"></svg>
+    <p id="lectura-gibbs" aria-live="polite"></p>
+
+    <h2>G en función del avance (A ⇌ B ideal)</h2>
+    <label>ΔG° (kJ/mol) <input type="range" id="control-dg-estandar" min="-15" max="15" step="0.5" value="-3"><b></b></label>
+    <label>T (K) <input type="range" id="control-temperatura-avance" min="200" max="1000" value="298"><b></b></label>
+    <label>Avance actual <input type="range" id="control-avance" min="0.01" max="0.99" step="0.01" value="0.2"><b></b></label>
+    <svg class="grafica" id="grafica-avance" viewBox="0 0 600 340" role="img" aria-label="G en función del avance"></svg>
+    <p id="lectura-avance" aria-live="polite"></p>
+  </section>
+
+  <!-- ========== Calculadora y conversor ========== -->
+  <section data-titulo="Calculadora-conversor">
+    <h2>Espontaneidad y equilibrio</h2>
+    <label>ΔH° (kJ/mol) <input type="number" id="calc-entalpia" step="any" value="-92.2"></label>
+    <label>ΔS° (J/(mol·K)) <input type="number" id="calc-entropia" step="any" value="-198.7"></label>
+    <label>T (K) <input type="number" id="calc-temperatura" step="any" value="298.15"></label>
+    <label>Q <input type="number" id="calc-cociente" step="any" value="1"></label>
+    <p id="resultado-espontaneidad" aria-live="polite"></p>
+
+    <h2>Reacción con datos de tablas</h2>
+    <label>Ecuación <input id="campo-ecuacion" value="N2(g) + 3 H2(g) = 2 NH3(g)" style="width:100%"></label>
+    <p id="resultado-reaccion" aria-live="polite"></p>
+
+    <h2>ΔS de un gas ideal</h2>
+    <label>n (mol) <input type="number" id="gas-moles" value="1" step="any"> Cv (J/(mol·K)) <input type="number" id="gas-cv" value="12.47" step="any"></label>
+    <label>T₁ (K) <input type="number" id="gas-t1" value="300" step="any"> T₂ (K) <input type="number" id="gas-t2" value="300" step="any"></label>
+    <label>V₁ <input type="number" id="gas-v1" value="1" step="any"> V₂ <input type="number" id="gas-v2" value="2" step="any"></label>
+    <p id="resultado-entropia-gas" aria-live="polite"></p>
+
+    <div class="nivel-universitario">
+      <h2>Van ’t Hoff</h2>
+      <label>K₁ <input type="number" id="vh-k1" value="1" step="any"> ΔH° (kJ/mol) <input type="number" id="vh-entalpia" value="-92.2" step="any"></label>
+      <label>T₁ (K) <input type="number" id="vh-t1" value="298.15" step="any"> T₂ (K) <input type="number" id="vh-t2" value="400" step="any"></label>
+      <p id="resultado-van-t-hoff" aria-live="polite"></p>
+    </div>
+
+    <h2>Conversor de unidades</h2>
+    <label><select id="conv-magnitud" aria-label="Magnitud"></select></label>
+    <label>
+      <input type="number" id="conv-valor" value="1" step="any" aria-label="Valor">
+      <select id="conv-origen" aria-label="De"></select>
+      a
+      <select id="conv-destino" aria-label="A"></select>
+    </label>
+    <p><b id="conv-resultado"></b></p>
+  </section>
+
+  <!-- ========== Tablas ========== -->
+  <section data-titulo="Tablas">
+    <p>Valores estándar a 298,15 K y 1 bar. Verificalos con la tabla de tu cátedra.</p>
+    <input id="buscador-sustancia" placeholder="Buscar sustancia" aria-label="Buscar sustancia">
+    <div class="desplazable"><table id="tabla-sustancias"></table></div>
+  </section>
+
+  <footer>Versión 0.1.0 · Diseño de SirHumphryFrog</footer>
+</main>
+
+<script>
+/* ================================================================
+   Constantes y utilidades
+   ================================================================ */
+const CONSTANTE_GASES = 8.314462618; // J/(mol·K)
+const MENSAJE_DATOS_INVALIDOS = 'Revisá los datos.';
+
+const obtenerElemento = (id) => document.getElementById(id);
+
+const leerNumeros = (ids) => ids.map((id) => obtenerElemento(id).valueAsNumber);
+
+const sonFinitos = (numeros) => numeros.every(Number.isFinite);
+
+/** Lee un control deslizante y muestra su valor al lado. */
+function leerDeslizante(id) {
+  const control = obtenerElemento(id);
+  control.nextElementSibling.textContent = control.value;
+  return Number(control.value);
+}
+
+const crearTextoSvg = (x, y, texto, ancla = 'start') =>
+  `<text x="${x}" y="${y}" text-anchor="${ancla}">${texto}</text>`;
+
+const crearTituloEjeVertical = (y, texto) =>
+  `<text transform="translate(18 ${y}) rotate(-90)" text-anchor="middle">${texto}</text>`;
+
+const crearOpciones = (nombres) => nombres.map((nombre) => `<option>${nombre}</option>`).join('');
+
+function guardarPreferencia(clave, valor) {
+  try { localStorage.setItem(clave, valor); } catch (error) { /* almacenamiento no disponible */ }
+}
+
+function leerPreferencia(clave, valorInicial) {
+  try { return localStorage.getItem(clave) || valorInicial; } catch (error) { return valorInicial; }
+}
+
+/* ================================================================
+   Pestañas
+   ================================================================ */
+const secciones = [...document.querySelectorAll('section')];
+const barraPestanas = obtenerElemento('pestanas');
+
+function mostrarPestana(indiceActivo) {
+  secciones.forEach((seccion, indice) => {
+    seccion.classList.toggle('activa', indice === indiceActivo);
+    barraPestanas.children[indice].setAttribute('aria-selected', indice === indiceActivo);
+  });
+}
+
+secciones.forEach((seccion, indice) => {
+  const boton = document.createElement('button');
+  boton.textContent = seccion.dataset.titulo;
+  boton.onclick = () => mostrarPestana(indice);
+  barraPestanas.append(boton);
+});
+mostrarPestana(0);
+
+/* ================================================================
+   Configuración: nivel académico y tema
+   ================================================================ */
+const botonConfiguracion = obtenerElemento('boton-configuracion');
+const panelConfiguracion = obtenerElemento('panel-configuracion');
+
+function marcarSeleccion(atributo, valor) {
+  panelConfiguracion.querySelectorAll(`[data-${atributo}]`).forEach((boton) => {
+    boton.setAttribute('aria-pressed', boton.dataset[atributo] === valor);
+  });
+}
+
+function aplicarNivel(nivel) {
+  document.querySelectorAll('.nivel-basico').forEach((elemento) => { elemento.hidden = nivel !== 'b'; });
+  document.querySelectorAll('.nivel-universitario').forEach((elemento) => { elemento.hidden = nivel !== 'u'; });
+  marcarSeleccion('nivel', nivel);
+  obtenerElemento('nivel-actual').textContent = `Nivel ${nivel === 'u' ? 'universitario' : 'básico'}`;
+  guardarPreferencia('nivel', nivel);
+}
+
+function aplicarTema(tema) {
+  if (tema === 'auto') {
+    delete document.documentElement.dataset.theme;
+  } else {
+    document.documentElement.dataset.theme = tema;
+  }
+  marcarSeleccion('tema', tema);
+  guardarPreferencia('tema', tema);
+}
+
+botonConfiguracion.onclick = () => {
+  panelConfiguracion.hidden = !panelConfiguracion.hidden;
+  botonConfiguracion.setAttribute('aria-expanded', !panelConfiguracion.hidden);
+};
+panelConfiguracion.querySelectorAll('[data-nivel]').forEach((boton) => {
+  boton.onclick = () => aplicarNivel(boton.dataset.nivel);
+});
+panelConfiguracion.querySelectorAll('[data-tema]').forEach((boton) => {
+  boton.onclick = () => aplicarTema(boton.dataset.tema);
+});
+aplicarNivel(leerPreferencia('nivel', 'b'));
+aplicarTema(leerPreferencia('tema', 'auto'));
+
+/* ================================================================
+   Gráfica 1: ΔG contra T (eje vertical autoescalado)
+   ================================================================ */
+const ejemplosPredefinidos = [
+  { nombre: 'Personalizado' },
+  { nombre: 'Fusión del hielo', entalpia: 6.01, entropia: 22 },
+  { nombre: 'Vaporización del agua', entalpia: 40.7, entropia: 109 },
+  { nombre: 'Descomposición de CaCO₃', entalpia: 178.3, entropia: 160.5 },
+  { nombre: 'Síntesis de NH₃', entalpia: -92.2, entropia: -198.7 },
+  { nombre: 'Oxidación de SO₂ (2 mol)', entalpia: -197.8, entropia: -188.1 }
+];
+const selectorEjemplo = obtenerElemento('selector-ejemplo');
+selectorEjemplo.innerHTML = ejemplosPredefinidos
+  .map((ejemplo, indice) => `<option value="${indice}">${ejemplo.nombre}</option>`)
+  .join('');
+
+function describirRegimen(entalpia, entropia, temperaturaInversion) {
+  const inversion = temperaturaInversion.toFixed(0);
+  if (entalpia < 0 && entropia > 0) return 'Espontáneo a toda T.';
+  if (entalpia > 0 && entropia < 0) return 'No es espontáneo a ninguna T.';
+  if (entalpia > 0 && entropia > 0) return `Lo impulsa la entropía: espontáneo sobre ${inversion} K.`;
+  if (entalpia < 0 && entropia < 0) return `Lo impulsa la entalpía: espontáneo bajo ${inversion} K.`;
+  return 'Caso límite: ΔH o ΔS nulos.';
+}
+
+function actualizarGraficaGibbs() {
+  const entalpia = leerDeslizante('control-entalpia');       // kJ/mol
+  const entropia = leerDeslizante('control-entropia');       // J/(mol·K)
+  const temperatura = leerDeslizante('control-temperatura'); // K
+
+  const calcularDeltaG = (t) => entalpia - (t * entropia) / 1000;
+  const deltaG = calcularDeltaG(temperatura);
+  const temperaturaInversion = entropia ? (entalpia * 1000) / entropia : -1;
+
+  // Escala simétrica: el cero queda siempre en el centro
+  const maximoAbsoluto = Math.max(Math.abs(calcularDeltaG(0)), Math.abs(calcularDeltaG(1500)), Math.abs(deltaG));
+  const limiteVertical = Math.max(maximoAbsoluto * 1.15, 1);
+  const posicionX = (t) => 70 + (t / 1500) * 510;
+  const posicionY = (valor) => 160 - (valor / limiteVertical) * 140;
+  const etiquetaLimite = limiteVertical < 10 ? limiteVertical.toFixed(1) : limiteVertical.toFixed(0);
+
+  let marcaInversion = '';
+  if (temperaturaInversion > 0 && temperaturaInversion < 1500) {
+    const x = posicionX(temperaturaInversion);
+    marcaInversion =
+      `<line x1="${x}" x2="${x}" y1="20" y2="300" stroke="currentColor" stroke-dasharray="4"/>` +
+      crearTextoSvg(x, 316, `T = ${temperaturaInversion.toFixed(0)} K`, 'middle');
+  }
+
+  obtenerElemento('grafica-gibbs').innerHTML = [
+    '<rect x="70" y="160" width="510" height="140" fill="#1e9e6a22"/>',
+    '<path d="M70 20V300M70 160H580" stroke="currentColor"/>',
+    `<line x1="70" y1="${posicionY(calcularDeltaG(0))}" x2="580" y2="${posicionY(calcularDeltaG(1500))}" stroke="#e8862d" stroke-width="3"/>`,
+    marcaInversion,
+    `<circle cx="${posicionX(temperatura)}" cy="${posicionY(deltaG)}" r="7" fill="var(--ac)"/>`,
+    crearTextoSvg(64, 25, `+${etiquetaLimite}`, 'end'),
+    crearTextoSvg(64, 165, '0', 'end'),
+    crearTextoSvg(64, 305, `−${etiquetaLimite}`, 'end'),
+    crearTextoSvg(80, 30, 'ΔG > 0: no espontáneo'),
+    crearTextoSvg(80, 292, 'ΔG < 0: espontáneo'),
+    crearTextoSvg(325, 335, 'Temperatura, T (K)', 'middle'),
+    crearTituloEjeVertical(160, 'ΔG (kJ/mol)')
+  ].join('');
+
+  let estado;
+  if (Math.abs(deltaG) < 0.1) {
+    estado = 'equilibrio';
+  } else if (deltaG < 0) {
+    estado = `espontáneo, trabajo útil máximo ${(-deltaG).toFixed(1)} kJ/mol`;
+  } else {
+    estado = `no espontáneo, requiere al menos ${deltaG.toFixed(1)} kJ/mol de trabajo útil`;
+  }
+  obtenerElemento('lectura-gibbs').textContent =
+    `ΔG = ${deltaG.toFixed(1)} kJ/mol: ${estado}. ${describirRegimen(entalpia, entropia, temperaturaInversion)}`;
+}
+
+['control-entalpia', 'control-entropia', 'control-temperatura'].forEach((id) => {
+  obtenerElemento(id).oninput = () => {
+    if (id !== 'control-temperatura') selectorEjemplo.value = 0;
+    actualizarGraficaGibbs();
+  };
+});
+
+selectorEjemplo.onchange = () => {
+  const ejemplo = ejemplosPredefinidos[selectorEjemplo.value];
+  if (ejemplo.entalpia === undefined) return;
+  obtenerElemento('control-entalpia').value = ejemplo.entalpia;
+  obtenerElemento('control-entropia').value = ejemplo.entropia;
+  actualizarGraficaGibbs();
+};
+
+/* ================================================================
+   Gráfica 2: G contra avance de reacción (A ⇌ B ideal)
+   ================================================================ */
+function actualizarGraficaAvance() {
+  const deltaGEstandar = leerDeslizante('control-dg-estandar') * 1000; // J/mol
+  const temperatura = leerDeslizante('control-temperatura-avance');
+  const avanceActual = leerDeslizante('control-avance');
+
+  const calcularG = (avance) =>
+    avance * deltaGEstandar +
+    CONSTANTE_GASES * temperatura * (avance * Math.log(avance) + (1 - avance) * Math.log(1 - avance));
+
+  const constanteEquilibrio = Math.exp(-deltaGEstandar / (CONSTANTE_GASES * temperatura));
+  const avanceEquilibrio = constanteEquilibrio / (1 + constanteEquilibrio);
+  const avances = Array.from({ length: 99 }, (_, indice) => (indice + 1) / 100);
+  const valores = avances.map(calcularG).concat(0, deltaGEstandar);
+  const minimo = Math.min(...valores, calcularG(avanceEquilibrio));
+  const maximo = Math.max(...valores);
+
+  const posicionX = (avance) => 60 + avance * 520;
+  const posicionY = (valor) => 290 - ((valor - minimo) / (maximo - minimo || 1)) * 260;
+  const puntos = [0, ...avances, 1]
+    .map((avance) => {
+      const valor = avance === 0 ? 0 : avance === 1 ? deltaGEstandar : calcularG(avance);
+      return `${posicionX(avance)},${posicionY(valor)}`;
+    })
+    .join(' ');
+
+  obtenerElemento('grafica-avance').innerHTML = [
+    '<path d="M60 20V290H580" fill="none" stroke="currentColor"/>',
+    `<polyline fill="none" stroke="#e8862d" stroke-width="3" points="${puntos}"/>`,
+    `<line x1="${posicionX(avanceEquilibrio)}" x2="${posicionX(avanceEquilibrio)}" y1="20" y2="290" stroke="currentColor" stroke-dasharray="4"/>`,
+    `<circle cx="${posicionX(avanceActual)}" cy="${posicionY(calcularG(avanceActual))}" r="7" fill="var(--ac)"/>`,
+    crearTextoSvg(60, 310, 'solo A'),
+    crearTextoSvg(580, 310, 'solo B', 'end'),
+    crearTextoSvg(320, 335, 'Avance ξ', 'middle'),
+    crearTituloEjeVertical(155, 'G − G°(A) (J/mol)'),
+    crearTextoSvg(56, 28, maximo.toFixed(0), 'end'),
+    crearTextoSvg(56, 290, minimo.toFixed(0), 'end')
+  ].join('');
+
+  const cocienteReaccion = avanceActual / (1 - avanceActual);
+  const deltaGReaccion = deltaGEstandar + CONSTANTE_GASES * temperatura * Math.log(cocienteReaccion);
+  let sentido = 'retrocede hacia A.';
+  if (Math.abs(deltaGReaccion) < 50) sentido = 'prácticamente en equilibrio.';
+  else if (deltaGReaccion < 0) sentido = 'avanza hacia B.';
+
+  obtenerElemento('lectura-avance').textContent =
+    `K = ${constanteEquilibrio.toPrecision(3)}; equilibrio en ξ = ${avanceEquilibrio.toFixed(3)}. ` +
+    `Ahora Q = ${cocienteReaccion.toPrecision(3)} y ΔrG = ${(deltaGReaccion / 1000).toFixed(2)} kJ/mol: ${sentido}`;
+}
+
+['control-dg-estandar', 'control-temperatura-avance', 'control-avance'].forEach((id) => {
+  obtenerElemento(id).oninput = actualizarGraficaAvance;
+});
+
+/* ================================================================
+   Calculadoras
+   ================================================================ */
+function calcularEspontaneidad() {
+  const datos = leerNumeros(['calc-entalpia', 'calc-entropia', 'calc-temperatura', 'calc-cociente']);
+  const [entalpia, entropia, temperatura, cociente] = datos;
+  const salida = obtenerElemento('resultado-espontaneidad');
+  if (!sonFinitos(datos) || temperatura <= 0 || cociente <= 0) {
+    salida.textContent = MENSAJE_DATOS_INVALIDOS;
+    return;
+  }
+  const deltaGEstandar = entalpia - (temperatura * entropia) / 1000;
+  const deltaG = deltaGEstandar + (CONSTANTE_GASES * temperatura * Math.log(cociente)) / 1000;
+  const constanteEquilibrio = Math.exp((-deltaGEstandar * 1000) / (CONSTANTE_GASES * temperatura));
+  let sentido = 'equilibrio';
+  if (deltaG < 0) sentido = 'avanza hacia productos';
+  else if (deltaG > 0) sentido = 'avanza hacia reactivos';
+  const inversion = entalpia * entropia > 0
+    ? ` ΔG° cambia de signo a ${((entalpia * 1000) / entropia).toFixed(1)} K.`
+    : '';
+  salida.textContent =
+    `ΔG° = ${deltaGEstandar.toFixed(2)} kJ/mol. K = ${constanteEquilibrio.toExponential(3)}. ` +
+    `ΔG con tu Q = ${deltaG.toFixed(2)} kJ/mol: ${sentido}.${inversion}`;
+}
+
+function calcularEntropiaGas() {
+  const datos = leerNumeros(['gas-moles', 'gas-cv', 'gas-t1', 'gas-t2', 'gas-v1', 'gas-v2']);
+  const [moles, capacidadCalorifica, temperaturaInicial, temperaturaFinal, volumenInicial, volumenFinal] = datos;
+  const variacionEntropia =
+    moles * capacidadCalorifica * Math.log(temperaturaFinal / temperaturaInicial) +
+    moles * CONSTANTE_GASES * Math.log(volumenFinal / volumenInicial);
+  obtenerElemento('resultado-entropia-gas').textContent = Number.isFinite(variacionEntropia)
+    ? `ΔS = ${variacionEntropia.toFixed(3)} J/K`
+    : MENSAJE_DATOS_INVALIDOS;
+}
+
+function calcularVanTHoff() {
+  const datos = leerNumeros(['vh-k1', 'vh-entalpia', 'vh-t1', 'vh-t2']);
+  const [constanteInicial, entalpia, temperaturaInicial, temperaturaFinal] = datos;
+  const salida = obtenerElemento('resultado-van-t-hoff');
+  if (!sonFinitos(datos) || constanteInicial <= 0 || temperaturaInicial <= 0 || temperaturaFinal <= 0) {
+    salida.textContent = MENSAJE_DATOS_INVALIDOS;
+    return;
+  }
+  const constanteFinal = constanteInicial *
+    Math.exp(((-entalpia * 1000) / CONSTANTE_GASES) * (1 / temperaturaFinal - 1 / temperaturaInicial));
+
+  let tipo = 'Reacción sin intercambio neto de calor (ΔH° = 0)';
+  if (entalpia > 0) tipo = 'Reacción endotérmica';
+  else if (entalpia < 0) tipo = 'Reacción exotérmica';
+
+  let cambio = 'K₂ es igual a K₁';
+  if (entalpia !== 0 && temperaturaFinal !== temperaturaInicial) {
+    // Se decide por los signos, sin depender del redondeo de K₂
+    const aumenta = (entalpia > 0) === (temperaturaFinal > temperaturaInicial);
+    const temperaturaCambia = temperaturaFinal > temperaturaInicial ? 'subir' : 'bajar';
+    cambio = `al ${temperaturaCambia} la temperatura, K₂ ${aumenta ? 'aumentó' : 'disminuyó'} respecto de K₁`;
+  }
+  salida.textContent = `K₂ = ${constanteFinal.toPrecision(4)}. ${tipo}: ${cambio}.`;
+}
+
+function actualizarCalculadoras() {
+  calcularEspontaneidad();
+  calcularEntropiaGas();
+  calcularVanTHoff();
+}
+
+['calc-entalpia', 'calc-entropia', 'calc-temperatura', 'calc-cociente',
+  'gas-moles', 'gas-cv', 'gas-t1', 'gas-t2', 'gas-v1', 'gas-v2',
+  'vh-k1', 'vh-entalpia', 'vh-t1', 'vh-t2'
+].forEach((id) => { obtenerElemento(id).oninput = actualizarCalculadoras; });
+
+/* ================================================================
+   Tabla de sustancias estándar (298,15 K, 1 bar)
+   Columnas: fórmula, ΔHf° (kJ/mol), S° (J/(mol·K)), ΔGf° (kJ/mol)
+   ================================================================ */
+const sustanciasEstandar = [
+  ['H2(g)', '0', '130.7', '0'],
+  ['O2(g)', '0', '205.2', '0'],
+  ['N2(g)', '0', '191.6', '0'],
+  ['Cl2(g)', '0', '223.1', '0'],
+  ['C(grafito)', '0', '5.7', '0'],
+  ['C(diamante)', '1.9', '2.4', '2.9'],
+  ['H2O(l)', '-285.8', '70.0', '-237.1'],
+  ['H2O(g)', '-241.8', '188.8', '-228.6'],
+  ['CO(g)', '-110.5', '197.7', '-137.2'],
+  ['CO2(g)', '-393.5', '213.8', '-394.4'],
+  ['CH4(g)', '-74.6', '186.3', '-50.5'],
+  ['C2H6(g)', '-84.0', '229.2', '-32.0'],
+  ['C2H4(g)', '52.4', '219.3', '68.4'],
+  ['C2H2(g)', '227.4', '200.9', '209.9'],
+  ['C3H8(g)', '-103.8', '270.3', '-23.4'],
+  ['CH3OH(l)', '-239.2', '126.8', '-166.6'],
+  ['C2H5OH(l)', '-277.6', '160.7', '-174.8'],
+  ['C6H12O6(s)', '-1273.3', '212.1', '-910.4'],
+  ['NH3(g)', '-45.9', '192.8', '-16.4'],
+  ['NO(g)', '91.3', '210.8', '87.6'],
+  ['NO2(g)', '33.2', '240.1', '51.3'],
+  ['N2O4(g)', '11.1', '304.4', '99.8'],
+  ['SO2(g)', '-296.8', '248.2', '-300.1'],
+  ['SO3(g)', '-395.7', '256.8', '-371.1'],
+  ['HCl(g)', '-92.3', '186.9', '-95.3'],
+  ['NaCl(s)', '-411.2', '72.1', '-384.1'],
+  ['CaO(s)', '-634.9', '38.1', '-603.3'],
+  ['CaCO3(s)', '-1207.6', '91.7', '-1129.1'],
+  ['Fe(s)', '0', '27.3', '0'],
+  ['Fe2O3(s)', '-824.2', '87.4', '-742.2']
+];
+
+const conSubindices = (formula) => formula.replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>');
+
+function actualizarTabla() {
+  const busqueda = obtenerElemento('buscador-sustancia').value.toLowerCase();
+  const filas = sustanciasEstandar
+    .filter(([formula]) => formula.toLowerCase().includes(busqueda))
+    .map(([formula, entalpia, entropia, gibbs]) =>
+      `<tr><td>${conSubindices(formula)}</td><td>${entalpia}</td><td>${entropia}</td><td>${gibbs}</td></tr>`)
+    .join('');
+  obtenerElemento('tabla-sustancias').innerHTML =
+    '<tr><th>Sustancia</th><th>ΔHf° (kJ/mol)</th><th>S° (J/(mol·K))</th><th>ΔGf° (kJ/mol)</th></tr>' + filas;
+}
+obtenerElemento('buscador-sustancia').oninput = actualizarTabla;
+
+/* ================================================================
+   Parser de ecuaciones químicas
+   ================================================================ */
+const PATRON_ESTADO = /\((g|l|s|ac|aq|grafito|diamante)\)$/i;
+
+/** Cuenta los átomos de una fórmula; admite ( ) y [ ] anidados. */
+function contarAtomos(formula) {
+  const piezas = formula.match(/[A-Z][a-z]?|\d+|[()\[\]]|./g) || [];
+  const pila = [{}];
+  const cierres = [];
+  let posicion = 0;
+
+  const leerSubindice = () => (/^\d+$/.test(piezas[posicion]) ? Number(piezas[posicion++]) : 1);
+  const sumar = (destino, atomos, factor) => {
+    Object.entries(atomos).forEach(([elemento, cantidad]) => {
+      destino[elemento] = (destino[elemento] || 0) + cantidad * factor;
+    });
+  };
+
+  while (posicion < piezas.length) {
+    const pieza = piezas[posicion++];
+    if (pieza === '(' || pieza === '[') {
+      pila.push({});
+      cierres.push(pieza === '(' ? ')' : ']');
+    } else if (pieza === ')' || pieza === ']') {
+      if (cierres.pop() !== pieza) return null;
+      const grupo = pila.pop();
+      sumar(pila[pila.length - 1], grupo, leerSubindice());
+    } else if (/^[A-Z][a-z]?$/.test(pieza)) {
+      sumar(pila[pila.length - 1], { [pieza]: 1 }, leerSubindice());
+    } else {
+      return null;
+    }
+  }
+  return pila.length === 1 && Object.keys(pila[0]).length ? pila[0] : null;
+}
+
+/** Convierte "3 H2 (g)" en { coeficiente: 3, formula: 'H2(g)' }. */
+function parsearEspecie(texto) {
+  const coincidencia = texto.replace(/\s+/g, '').match(/^(\d*(?:[.,]\d+)?)(.+)$/);
+  if (!coincidencia) return null;
+  const coeficiente = coincidencia[1] ? Number(coincidencia[1].replace(',', '.')) : 1;
+  return coeficiente > 0 ? { coeficiente, formula: coincidencia[2] } : null;
+}
+
+/** Devuelve las especies con su signo (− reactivos, + productos) o un error. */
+function parsearEcuacion(ecuacion) {
+  const lados = ecuacion.split(/->|→|⇌|=/);
+  if (lados.length !== 2) return { error: 'Escribí reactivos = productos.' };
+
+  const especies = [];
+  const balance = {};
+  for (let lado = 0; lado < 2; lado++) {
+    for (const texto of lados[lado].split('+')) {
+      const especie = parsearEspecie(texto);
+      const atomos = especie && contarAtomos(especie.formula.replace(PATRON_ESTADO, ''));
+      if (!atomos) return { error: `No pude leer «${texto.trim()}».` };
+      const signo = lado === 0 ? -1 : 1;
+      Object.entries(atomos).forEach(([elemento, cantidad]) => {
+        balance[elemento] = (balance[elemento] || 0) + signo * especie.coeficiente * cantidad;
+      });
+      especies.push({ formula: especie.formula, coeficiente: signo * especie.coeficiente });
+    }
+  }
+
+  const desbalanceados = Object.keys(balance).filter((elemento) => Math.abs(balance[elemento]) > 1e-9);
+  if (desbalanceados.length) {
+    return { error: `La ecuación no está balanceada (revisá ${desbalanceados.join(', ')}).` };
+  }
+  return { especies };
+}
+
+/** Busca por fórmula con estado, o sin estado si hay una sola opción. */
+function buscarSustancia(formula) {
+  const exacta = sustanciasEstandar.find(([nombre]) => nombre === formula);
+  if (exacta) return exacta;
+  const candidatas = sustanciasEstandar.filter(([nombre]) => nombre.replace(PATRON_ESTADO, '') === formula);
+  return candidatas.length === 1 ? candidatas[0] : null;
+}
+
+function calcularReaccion() {
+  const salida = obtenerElemento('resultado-reaccion');
+  const { especies, error } = parsearEcuacion(obtenerElemento('campo-ecuacion').value);
+  if (error) {
+    salida.textContent = error;
+    return;
+  }
+
+  const totales = { entalpia: 0, entropia: 0, gibbs: 0 };
+  for (const { formula, coeficiente } of especies) {
+    const datos = buscarSustancia(formula);
+    if (!datos) {
+      salida.textContent =
+        `La ecuación está balanceada, pero no hay datos de «${formula}». Usá una sustancia de la tabla, con su estado.`;
+      return;
+    }
+    totales.entalpia += coeficiente * Number(datos[1]);
+    totales.entropia += coeficiente * Number(datos[2]);
+    totales.gibbs += coeficiente * Number(datos[3]);
+  }
+
+  salida.textContent =
+    `ΔH° = ${totales.entalpia.toFixed(4)} kJ; ΔS° = ${totales.entropia.toFixed(4)} J/K; ` +
+    `ΔG° = ${totales.gibbs.toFixed(4)} kJ (298,15 K).`;
+  obtenerElemento('calc-entalpia').value = totales.entalpia.toFixed(4);
+  obtenerElemento('calc-entropia').value = totales.entropia.toFixed(4);
+  calcularEspontaneidad();
+}
+obtenerElemento('campo-ecuacion').oninput = calcularReaccion;
+
+/* ================================================================
+   Conversor de unidades
+   ================================================================ */
+// Factor de cada unidad respecto de la unidad base (la temperatura usa fórmulas)
+const unidadesPorMagnitud = {
+  'Energía': { J: 1, kJ: 1000, cal: 4.184, kcal: 4184 },
+  'Entropía (molar)': { 'J/(mol·K)': 1, 'kJ/(mol·K)': 1000, 'cal/(mol·K)': 4.184 },
+  'Presión': { Pa: 1, kPa: 1000, bar: 1e5, atm: 101325, mmHg: 133.322 },
+  'Temperatura': { K: 0, '°C': 0, '°F': 0 }
+};
+const selectorMagnitud = obtenerElemento('conv-magnitud');
+const selectorOrigen = obtenerElemento('conv-origen');
+const selectorDestino = obtenerElemento('conv-destino');
+selectorMagnitud.innerHTML = crearOpciones(Object.keys(unidadesPorMagnitud));
+
+function convertirTemperatura(valor, origen, destino) {
+  let kelvin = valor;
+  if (origen === '°C') kelvin = valor + 273.15;
+  if (origen === '°F') kelvin = (valor - 32) / 1.8 + 273.15;
+  if (destino === '°C') return kelvin - 273.15;
+  if (destino === '°F') return (kelvin - 273.15) * 1.8 + 32;
+  return kelvin;
+}
+
+function convertirUnidades() {
+  const factores = unidadesPorMagnitud[selectorMagnitud.value];
+  const valor = obtenerElemento('conv-valor').valueAsNumber;
+  const origen = selectorOrigen.value;
+  const destino = selectorDestino.value;
+  const resultado = selectorMagnitud.value === 'Temperatura'
+    ? convertirTemperatura(valor, origen, destino)
+    : (valor * factores[origen]) / factores[destino];
+  obtenerElemento('conv-resultado').textContent = Number.isFinite(resultado)
+    ? `${Number(resultado.toPrecision(8))} ${destino}`
+    : 'Escribí un valor';
+}
+
+function cargarUnidades() {
+  const opciones = crearOpciones(Object.keys(unidadesPorMagnitud[selectorMagnitud.value]));
+  selectorOrigen.innerHTML = opciones;
+  selectorDestino.innerHTML = opciones;
+  selectorDestino.selectedIndex = 1;
+  convertirUnidades();
+}
+selectorMagnitud.onchange = cargarUnidades;
+selectorOrigen.onchange = convertirUnidades;
+selectorDestino.onchange = convertirUnidades;
+obtenerElemento('conv-valor').oninput = convertirUnidades;
+
+/* ================================================================
+   Inicio
+   ================================================================ */
+cargarUnidades();
+actualizarTabla();
+actualizarGraficaGibbs();
+actualizarGraficaAvance();
+actualizarCalculadoras();
+calcularReaccion();
+</script>
+</body>
+</html>
